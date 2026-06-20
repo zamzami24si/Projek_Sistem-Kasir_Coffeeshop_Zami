@@ -2,17 +2,15 @@ import React, { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // === LOGIKA IMPOR SUPER ADAPTIF (MENYEMBUHKAN EROR PRIMITIVE OBJECT) ===
-// Fungsi pembantu untuk mendeteksi tipe ekspor secara aman
 const safeLazy = (importFn, componentName) => {
   return lazy(() => 
     importFn().then(module => {
       if (module.default) {
-        return module; // Jika ada export default, gunakan langsung
+        return module; 
       }
       if (module[componentName]) {
-        return { default: module[componentName] }; // Jika named export, bungkus jadi default
+        return { default: module[componentName] }; 
       }
-      // Fallback cadangan jika nama komponen sedikit berbeda atau berformat object
       const fallbackKey = Object.keys(module).find(key => typeof module[key] === "function");
       if (fallbackKey) {
         return { default: module[fallbackKey] };
@@ -23,6 +21,10 @@ const safeLazy = (importFn, componentName) => {
 };
 
 // Deklarasi Impor menggunakan Jaring Pengaman Otomatis
+
+// 🌟 Impor Landing Page (Company Profile)
+const CompanyProfile = safeLazy(() => import("./pages/main/CompanyProfile.jsx"), "CompanyProfile");
+
 const MainLayout = safeLazy(() => import("./layouts/MainLayout.jsx"), "MainLayout");
 const Dashboard = safeLazy(() => import("./pages/main/Dashboard.jsx"), "Dashboard");
 const Products = safeLazy(() => import("./pages/main/Products.jsx"), "Products");
@@ -39,7 +41,6 @@ const InventoryNew = safeLazy(() => import("./pages/main/InventoryNew.jsx"), "In
 const History = safeLazy(() => import("./pages/main/History.jsx"), "History");
 const OrderManagement = safeLazy(() => import("./pages/main/OrderManagement.jsx"), "OrderManagement");
 const UserManagement = safeLazy(() => import("./pages/main/UserManagement.jsx"), "UserManagement");
-
 
 // Impor Halaman Auth
 const Login = safeLazy(() => import("./pages/auth/Login.jsx"), "Login");
@@ -65,8 +66,9 @@ export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* 1. ROOT REDIRECT */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        {/* 1. ROOT & LANDING PAGE */}
+        {/* Mengubah Navigate menjadi CompanyProfile agar ini yang pertama muncul */}
+        <Route path="/" element={<CompanyProfile />} />
 
         {/* 2. Jalur Bebas Akses (Auth) */}
         <Route path="/login" element={<Login />} />

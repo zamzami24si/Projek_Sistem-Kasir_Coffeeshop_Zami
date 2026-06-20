@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { 
   FiTrendingUp, FiShoppingBag, FiUsers, FiDollarSign, 
   FiArrowUpRight, FiAward, FiCoffee, FiClock, FiEye, FiDownload,
-  FiMapPin, FiInstagram, FiPhone, FiWifi, FiHeart, FiStar, FiX, FiPlus, FiTrash2, FiGift
+  FiMapPin, FiInstagram, FiPhone, FiWifi, FiHeart, FiStar, FiX, FiPlus, FiTrash2, FiGift, FiCheckCircle
 } from "react-icons/fi";
 import { supabase } from "../../lib/supabaseClient";
 
@@ -302,10 +302,18 @@ export default function Dashboard() {
   return (
     <>
       <style>{`
+        /* Custom Animations for User Dashboard & Admin Dashboard */
         @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
         @keyframes growWidth { from { width: 0; } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .animate-fade-slide-up { animation: fadeSlideUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+
         .bar-anim { transform-origin: bottom; animation: growBar 0.7s cubic-bezier(.34,1.56,.64,1) both; }
         .width-anim { animation: growWidth 0.9s cubic-bezier(.34,1.2,.64,1) both; }
         .tooltip-glass { opacity: 0; transform: translateY(4px); transition: all 0.2s; pointer-events: none; }
@@ -319,7 +327,8 @@ export default function Dashboard() {
           .no-print { display: none !important; }
         }
 
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght=400;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&display=swap');
+        .font-serif { font-family: 'Playfair Display', Georgia, serif; }
 
         /* MODIFIKASI LUAR: Latar Belakang Foto Fullscreen Tanpa Potongan Margin/Celah */
         .fullscreen-coffee-bg {
@@ -331,7 +340,7 @@ export default function Dashboard() {
           width: 100vw;
           height: 100vh;
           z-index: 0;
-          background-image: linear-gradient(rgba(18, 9, 4, 0.5), rgba(18, 9, 4, 0.7)), 
+          background-image: linear-gradient(to bottom, rgba(18, 9, 4, 0.7), rgba(18, 9, 4, 0.85)), 
                             url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=1600&auto=format&fit=crop');
           background-size: cover;
           background-position: center;
@@ -346,184 +355,162 @@ export default function Dashboard() {
           min-height: 100vh;
           width: 100%;
         }
-
-        .cp-hero { 
-          background: linear-gradient(rgba(26, 10, 0, 0.55), rgba(26, 10, 0, 0.75)), 
-                      url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1200&auto=format&fit=crop');
-          background-size: cover;
-          background-position: center;
-          border-radius: 20px; 
-          padding: 3.5rem 2.5rem 2.5rem; 
-          position: relative; 
-          overflow: hidden; 
-          margin-bottom: 1.5rem; 
-          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-        }
-        
-        .cp-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(234,179,8,0.2); border: 1px solid rgba(234,179,8,0.4); color: #fcd34d; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 6px 14px; border-radius: 50px; margin-bottom: 1.5rem; backdrop-filter: blur(4px); }
-        .cp-title { font-family: 'Playfair Display', Georgia, serif; font-size: 42px; font-weight: 700; color: #fff; line-height: 1.15; margin-bottom: 0.75rem; letter-spacing: -0.5px; }
-        .cp-title span { color: #fbbf24; }
-        .cp-tagline { font-size: 15px; color: rgba(255,255,255,0.85); margin-bottom: 2.5rem; line-height: 1.6; max-width: 460px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
-        .cp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1.5rem; }
-        .cp-stat { text-align: center; }
-        .cp-stat-num { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 700; color: #fbbf24; display: block; line-height: 1; margin-bottom: 4px; }
-        .cp-stat-label { font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
-        
-        .cp-section-label { font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #f5f5f4; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
-        .cp-section-label::before { content: ''; display: inline-block; width: 24px; height: 2px; background: #fbbf24; border-radius: 2px; }
-        
-        .cp-history-list-wrapper { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(231, 229, 228, 0.8); border-radius: 16px; overflow: hidden; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .cp-history-list-item { display: flex; justify-content: space-between; align-items: center; padding: 1.15rem 1.5rem; transition: all 0.2s ease; border-bottom: 1px solid #e7e5e4; }
-        .cp-history-list-item:last-child { border-bottom: none; }
-        .cp-history-list-item:hover { background: rgba(250, 250, 249, 0.8); }
-        .cp-history-id { font-family: monospace; font-size: 13px; font-weight: 700; color: #292524; display: flex; align-items: center; gap: 4px; }
-        .cp-history-date { font-size: 11px; color: #a8a29e; font-weight: 500; margin-top: 4px; }
-        .cp-history-price { font-size: 14px; font-weight: 800; color: #78350f; text-align: right; }
-        .cp-history-status { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 50px; display: inline-block; margin-top: 4px; }
-
-        .cp-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(231, 229, 228, 0.8); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .cp-card-title { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; color: #1c1917; margin-bottom: 0.75rem; }
-        .cp-card-body { font-size: 14px; color: #44403c; line-height: 1.75; font-weight: 500; }
-        .cp-divider { border: none; border-top: 1px solid #e7e5e4; margin: 1rem 0 0.75rem; }
-        
-        .cp-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
-        .cp-menu-card { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border: 1px solid rgba(231, 229, 228, 0.8); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.12); transition: transform 0.2s; }
-        .cp-menu-card:hover { transform: translateY(-2px); }
-        .cp-menu-img-wrapper { width: 100%; aspect-ratio: 4/3; overflow: hidden; background: #f5f5f4; border-bottom: 1px solid #e7e5e4; position: relative; }
-        .cp-menu-img { width: 100%; height: 100%; object-fit: cover; }
-        .cp-menu-info { padding: 1rem; display: flex; flex-direction: column; gap: 4px; }
-        .cp-menu-name { font-size: 14px; font-weight: 800; color: #1c1917; }
-        .cp-menu-desc { font-size: 11px; color: #57534e; line-height: 1.45; }
-        .cp-menu-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 0 1rem 1rem; }
-        .cp-menu-price { font-size: 14px; font-weight: 800; color: #b45309; tabular-nums; }
-        .cp-badge-bestseller { font-size: 10px; padding: 2px 8px; border-radius: 50px; font-weight: 700; background: #fef3c7; color: #92400e; }
-        
-        .cp-loyalty { background: linear-gradient(135deg, rgba(28, 16, 8, 0.95) 0%, rgba(61, 26, 0, 0.95) 50%, rgba(107, 50, 0, 0.95) 100%); border-radius: 16px; padding: 1.75rem; color: white; position: relative; overflow: hidden; margin-bottom: 1rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-        .cp-loyalty-orb { position: absolute; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%); top: -80px; right: -60px; pointer-events: none; }
-        .cp-loyalty-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; }
-        .cp-loyalty-title { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 1rem; }
-        .cp-tiers { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-        .cp-tier { flex: 1; min-width: 90px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.75rem; text-align: center; }
-        .cp-tier-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-        .tier-bronze { color: #cd7f32; border-color: rgba(205,127,50,0.3) !important; }
-        .tier-silver { color: #c0c0c0; border-color: rgba(192,192,192,0.3) !important; }
-        .tier-gold { color: #fbbf24; border-color: rgba(251,191,36,0.4) !important; }
       `}</style>
 
       {/* RENDER LATAR BELAKANG FULLSCREEN DI LAYER PALING BELAKANG */}
       <div className="fullscreen-coffee-bg" />
 
       {/* KONTEN UTAMA */}
-      <div className="dashboard-relative-content py-6">
+      <div className="dashboard-relative-content py-8">
         
         {/* ─── TAMPILAN DASHBOARD UNTUK PERAN: USER (CUSTOMER) ─── */}
         {userRole === "user" && (
-          <div className="p-4 max-w-4xl mx-auto">
-            {/* HERO SECTION */}
-            <div className="cp-hero">
-              <div className="cp-badge">
-                <FiAward size={12} /> Premium Coffee Experience Since 2018
-              </div>
-              
-              <h1 className="cp-title">Kawan<span> Coffee</span></h1>
-              <p className="cp-tagline">Tempat di mana setiap tegukan kopi menjadi momen berharga bersama orang-orang tercinta.</p>
-              
-              <div className="cp-stats">
-                <div className="cp-stat"><span className="cp-stat-num">50+</span><span className="cp-stat-label">Menu Pilihan</span></div>
-                <div className="cp-stat"><span className="cp-stat-num">7K+</span><span className="cp-stat-label">Pelanggan Setia</span></div>
-                <div className="cp-stat"><span className="cp-stat-num">6 Thn</span><span className="cp-stat-label">Melayani</span></div>
-              </div>
-            </div>
-
-            {/* TENTANG KAMI */}
-            <p className="cp-section-label">Tentang Kami</p>
-            <div className="cp-card">
-              <p className="cp-card-title">Cerita di Balik Secangkir Kopi</p>
-              <p className="cp-card-body">Kami meracik setiap biji kopi dengan penuh perhatian dari petani lokal Sumatera hingga penyajian penuh keramahan khas Indonesia.</p>
-            </div>
-
-            {/* RIWAYAT PESANAN */}
-            <p className="cp-section-label"><FiClock className="text-amber-400" size={14} /> Riwayat Pesanan Kamu (Top 5)</p>
+          <div className="max-w-5xl mx-auto px-6 space-y-8">
             
-            {userOrders.length === 0 ? (
-              <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200 p-8 text-center shadow-sm mb-6">
-                <p className="text-sm text-stone-500 font-medium">Kamu belum memiliki riwayat transaksi pesanan di Kawan Coffee.</p>
-              </div>
-            ) : (
-              <div className="cp-history-list-wrapper">
-                {userOrders.map((order) => (
-                  <div key={order.id} className="cp-history-list-item">
-                    <div className="space-y-0.5">
-                      <p className="cp-history-id">
-                        <span>📦</span> NOTA-{order.id.toString().slice(0, 5).toUpperCase()}
-                      </p>
-                      <p className="cp-history-date">
-                        {new Date(order.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="cp-history-price">{formatRp(order.total_price)}</p>
-                      <span className={`cp-history-status ${
-                        successStatuses.includes(order.status) ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                      }`}>
-                        {successStatuses.includes(order.status) ? "Selesai" : order.status}
-                      </span>
-                    </div>
+            {/* 1. HERO SECTION (Personalized Greeting) */}
+            <div className="relative overflow-hidden rounded-3xl bg-stone-900 shadow-2xl animate-fade-slide-up group border border-white/10">
+              <img 
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1200&auto=format&fit=crop" 
+                className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay group-hover:scale-105 transition-transform duration-[15s] ease-out" 
+                alt="Coffee Background"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/60 to-transparent" />
+              
+              <div className="relative p-8 md:p-12 lg:p-14 flex flex-col md:flex-row md:items-end justify-between gap-8">
+                <div className="max-w-xl">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-400 text-xs font-bold tracking-widest uppercase mb-6 shadow-sm">
+                    <FiAward size={14} /> Kawan Loyalty {profileData?.membership_tier || "Bronze"}
                   </div>
-                ))}
-              </div>
-            )}
+                  <h1 className="text-4xl md:text-6xl font-black text-white mb-4 font-serif leading-tight drop-shadow-md">
+                    Halo, <span className="text-amber-500">{profileData?.name?.split(" ")[0] || "Kawan"}</span>!
+                  </h1>
+                  <p className="text-stone-300 text-lg leading-relaxed font-medium">
+                    Siap untuk secangkir kebahagiaan hari ini? Nikmati penawaran eksklusif dan kumpulkan poin di setiap transaksi Anda.
+                  </p>
+                </div>
 
-            {/* DAFTAR MENU DENGAN DUKUNGAN GAMBAR REAL DATABASE */}
-            <p className="cp-section-label">Daftar Menu Kawan Coffee</p>
-            {dbProducts.length === 0 ? (
-              <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-stone-200 p-8 text-center shadow-sm mb-6">
-                <p className="text-sm text-stone-500 font-medium">Belum ada menu yang terdaftar di database.</p>
-              </div>
-            ) : (
-              <div className="cp-menu-grid">
-                {dbProducts.map((item) => (
-                  <div key={item.id} className="cp-menu-card">
-                    <div className="cp-menu-img-wrapper">
-                      <img 
-                        src={item.image_url || item.image || "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=400&auto=format&fit=crop"} 
-                        alt={item.name}
-                        className="cp-menu-img"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=400&auto=format&fit=crop";
-                        }}
-                      />
-                    </div>
-                    
-                    <div className="cp-menu-info">
-                      <p className="cp-menu-name">{item.name}</p>
-                      <p className="cp-menu-desc line-clamp-2">{item.description || "Menu andalan rasa khas Kawan Coffee."}</p>
-                    </div>
-                    
-                    <div className="cp-menu-footer">
-                      <span className="cp-menu-price">{formatRp(item.price)}</span>
-                      {item.category && (
-                        <span className="cp-badge-bestseller capitalize">
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
+                {/* Loyalty Points Card on Hero */}
+                <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 flex flex-col items-center justify-center min-w-[200px] shadow-2xl">
+                  <div className="w-14 h-14 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center text-white mb-3 shadow-lg shadow-amber-500/40">
+                    <FiGift size={24} />
                   </div>
-                ))}
+                  <p className="text-xs text-stone-300 font-bold uppercase tracking-widest mb-1">Total Poin</p>
+                  <p className="text-4xl font-black text-white tabular-nums tracking-tight">
+                    {profileData?.total_points || 0}
+                  </p>
+                </div>
               </div>
-            )}
+            </div>
 
-            {/* LOYALTY */}
-            <p className="cp-section-label">Program Loyalitas</p>
-            <div className="cp-loyalty">
-              <p className="cp-loyalty-label">Kawan Rewards Program</p>
-              <p className="cp-loyalty-title">Setiap transaksi = Poin Keuntungan</p>
-              <div className="cp-tiers">
-                <div className="cp-tier tier-bronze"><p className="cp-tier-name">Bronze</p></div>
-                <div className="cp-tier tier-silver"><p className="cp-tier-name">Silver</p></div>
-                <div className="cp-tier tier-gold"><p className="cp-tier-name">Gold</p></div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              
+              {/* 2. KIRI: DAFTAR MENU (2 Kolom di Desktop) */}
+              <div className="lg:col-span-2 space-y-6 animate-fade-slide-up delay-100 opacity-0">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-black text-white drop-shadow-md flex items-center gap-2 font-serif">
+                    <FiHeart className="text-amber-500" /> Rekomendasi Menu
+                  </h2>
+                </div>
+
+                {dbProducts.length === 0 ? (
+                  <div className="bg-white/10 backdrop-blur-md rounded-3xl border border-white/10 p-12 text-center shadow-lg">
+                    <FiCoffee size={40} className="mx-auto text-stone-500 mb-4 opacity-50" />
+                    <p className="text-stone-400 font-medium">Belum ada menu yang terdaftar di database.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {dbProducts.slice(0, 4).map((item) => (
+                      <div key={item.id} className="group bg-white/90 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/50 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
+                        <div className="relative h-48 overflow-hidden bg-stone-100">
+                          <img 
+                            src={item.image_url || item.image || "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=400&auto=format&fit=crop"} 
+                            alt={item.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=400&auto=format&fit=crop"; }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-stone-900/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                          {item.category && (
+                            <span className="absolute top-4 left-4 bg-white/90 backdrop-blur text-stone-800 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-sm">
+                              {item.category}
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="font-black text-lg text-stone-900 mb-1">{item.name}</h3>
+                          <p className="text-stone-500 text-xs line-clamp-2 leading-relaxed mb-4 flex-grow">
+                            {item.description || "Menu andalan rasa khas Kawan Coffee."}
+                          </p>
+                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-stone-100">
+                            <span className="font-black text-amber-600 text-lg tabular-nums">{formatRp(item.price)}</span>
+                            <button className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                              <FiPlus size={18} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+
+              {/* 3. KANAN: RIWAYAT PESANAN */}
+              <div className="space-y-6 animate-fade-slide-up delay-200 opacity-0">
+                <h2 className="text-2xl font-black text-white drop-shadow-md flex items-center gap-2 font-serif">
+                  <FiClock className="text-amber-500" /> Riwayat Terakhir
+                </h2>
+                
+                <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-2 shadow-2xl overflow-hidden">
+                  {userOrders.length === 0 ? (
+                    <div className="p-8 text-center">
+                      <FiShoppingBag size={32} className="mx-auto text-stone-400 mb-3 opacity-50" />
+                      <p className="text-sm text-stone-300 font-medium">Belum ada transaksi.</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {userOrders.map((order) => {
+                        const isSuccess = successStatuses.includes(order.status);
+                        return (
+                          <div key={order.id} className="bg-white/90 backdrop-blur-md rounded-2xl p-4 flex items-center justify-between border border-white/50 hover:bg-white transition-colors cursor-pointer group">
+                            <div className="flex items-center gap-4">
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isSuccess ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"}`}>
+                                {isSuccess ? <FiCheckCircle size={18} /> : <FiClock size={18} />}
+                              </div>
+                              <div>
+                                <p className="font-black text-stone-800 text-sm group-hover:text-amber-600 transition-colors">
+                                  NOTA-{order.id.toString().slice(0, 5).toUpperCase()}
+                                </p>
+                                <p className="text-[10px] text-stone-500 font-semibold uppercase tracking-wider mt-0.5">
+                                  {new Date(order.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-black text-stone-900 text-sm tabular-nums">{formatRp(order.total_price)}</p>
+                              <span className={`inline-block mt-1 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${isSuccess ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>
+                                {isSuccess ? "Selesai" : order.status}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Mini Info Card */}
+                <div className="bg-gradient-to-br from-amber-500 to-amber-700 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+                  <FiStar className="absolute -right-4 -bottom-4 text-white/20 w-32 h-32" />
+                  <div className="relative z-10">
+                    <h3 className="font-black text-lg mb-1">Butuh Bantuan?</h3>
+                    <p className="text-amber-100 text-xs leading-relaxed mb-4">Tim barista kami selalu siap membantu pesanan Anda.</p>
+                    <button className="bg-white text-amber-700 font-bold text-xs px-5 py-2.5 rounded-xl hover:bg-amber-50 transition-colors shadow-sm">
+                      Hubungi Outlet
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
             </div>
           </div>
         )}
